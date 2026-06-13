@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Iconic Lines — Romaji to English Converter</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0d0b1a;
+    color: #e8e0ff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Neon grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 16px 48px;
+  }
+
+  /* ── AdSense top ── */
+  .ad-slot {
+    width: 100%;
+    min-height: 90px;
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(0,255,255,0.18);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.22);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 16px 0;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 32px 0 24px;
+  }
+
+  .logo-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #00f5ff 0%, #ec4899 55%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: rgba(232,224,255,0.55);
+    font-size: 14px;
+  }
+
+  /* ── Main card ── */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(0,245,255,0.18);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  label.select-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #00f5ff;
+    margin-bottom: 10px;
+  }
+
+  select#phraseSelect {
+    width: 100%;
+    appearance: none;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 10px;
+    color: #e8e0ff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 13px 44px 13px 16px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2300f5ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  select#phraseSelect:focus {
+    border-color: #00f5ff;
+    box-shadow: 0 0 0 3px rgba(0,245,255,0.12);
+  }
+
+  select#phraseSelect option {
+    background: #1a1230;
+    color: #e8e0ff;
+  }
+
+  /* ── Result panel ── */
+  #resultPanel {
+    display: none;
+    margin-top: 24px;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .romaji-display {
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 800;
+    color: #00f5ff;
+    letter-spacing: 0.01em;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+
+  .anime-tag {
+    display: inline-block;
+    background: rgba(236,72,153,0.15);
+    border: 1px solid rgba(236,72,153,0.4);
+    color: #f472b6;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+
+  .info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 500px) {
+    .info-row { grid-template-columns: 1fr; }
+  }
+
+  .info-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    border-left: 3px solid;
+  }
+
+  .info-box.translation { border-color: #00f5ff; }
+  .info-box.context     { border-color: #ec4899; }
+
+  .info-box .box-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .info-box.translation .box-label { color: #00f5ff; }
+  .info-box.context     .box-label { color: #ec4899; }
+
+  .info-box p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(232,224,255,0.88);
+  }
+
+  /* ── Copy button ── */
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+
+  .copy-btn:hover  { opacity: 0.88; }
+  .copy-btn:active { transform: scale(0.98); }
+
+  .copy-btn.success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  }
+
+  .copy-btn svg { flex-shrink: 0; }
+
+  /* ── Phrase count strip ── */
+  .stats-strip {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .stat-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: rgba(232,224,255,0.5);
+  }
+
+  .stat-pill strong {
+    color: #a78bfa;
+    font-weight: 700;
+  }
+
+  /* ── Share hint ── */
+  .share-hint {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(232,224,255,0.35);
+    margin-top: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(232,224,255,0.25);
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- AdSense Code Place -->
+  <div class="ad-slot">Advertisement</div>
+
+  <header>
+    <div class="logo-badge">&#9733; Anime Phrase Decoder</div>
+    <h1>Romaji &rarr; English Converter</h1>
+    <p>Iconic anime lines decoded — meaning, context &amp; origin</p>
+  </header>
+
+  <div class="stats-strip">
+    <div class="stat-pill"><strong>12</strong> iconic phrases</div>
+    <div class="stat-pill"><strong>10+</strong> legendary series</div>
+    <div class="stat-pill">Copy &amp; share instantly</div>
+  </div>
+
+  <div class="card">
+    <label class="select-label" for="phraseSelect">Choose a famous anime phrase</label>
+    <select id="phraseSelect">
+      <option value="">— Pick a phrase to decode —</option>
+      <option value="omae">Omae wa mou shindeiru</option>
+      <option value="shinzou">Shinzou wo sasageyo</option>
+      <option value="yareyare">Yare yare daze</option>
+      <option value="dattebayo">Dattebayo</option>
+      <option value="bankai">Bankai</option>
+      <option value="nico">Nico nico nii</option>
+      <option value="plus">Plus Ultra</option>
+      <option value="ittadakimasu">Itadakimasu</option>
+      <option value="nakama">Nakama</option>
+      <option value="sorehachigatsu">Watashi wa shinjitsu wo motomeru</option>
+      <option value="kamehameha">Kamehameha</option>
+      <option value="getsuga">Getsuga Tenshou</option>
+    </select>
+
+    <div id="resultPanel">
+      <div style="margin: 22px 0 14px;">
+        <div class="romaji-display" id="romajiText"></div>
+        <div class="anime-tag" id="animeTitle"></div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-box translation">
+          <div class="box-label">English Translation</div>
+          <p id="translationText"></p>
+        </div>
+        <div class="info-box context">
+          <div class="box-label">Context &amp; Fun Fact</div>
+          <p id="contextText"></p>
+        </div>
+      </div>
+
+      <button class="copy-btn" id="copyBtn" onclick="copyPhrase()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span id="copyBtnText">Copy Phrase to Clipboard</span>
+      </button>
+      <p class="share-hint">Perfect for sharing on X (Twitter), Reddit, or Discord ✦</p>
+    </div>
+  </div>
+
+  <!-- AdSense Code Place -->
+  <div class="ad-slot">Advertisement</div>
+
+  <footer>
+    Made with &#10084; for anime fans worldwide &mdash; All phrases are cultural references only.
+  </footer>
+
+</div>
+
+<script>
+  const data = {
+    omae: {
+      romaji: "Omae wa mou shindeiru",
+      anime: "Fist of the North Star",
+      translation: "You are already dead.",
+      context: "Kenshiro's cold, iconic one-liner before enemies explode. Became one of the internet's most meme-able anime quotes of all time, usually paired with the reply 'Nani?!'"
+    },
+    shinzou: {
+      romaji: "Shinzou wo sasageyo",
+      anime: "Attack on Titan",
+      translation: "Dedicate your hearts!",
+      context: "The battle cry of the Survey Corps, shouted with a fist pressed to the chest. It represents total sacrifice to humanity's cause — pure hype fuel every single time."
+    },
+    yareyare: {
+      romaji: "Yare yare daze",
+      anime: "JoJo's Bizarre Adventure",
+      translation: "Good grief. / What a pain.",
+      context: "Jotaro Kujo's signature exasperated sigh. He says it when dealing with enemies, allies, and pretty much everything in life. The ultimate cool-guy brush-off."
+    },
+    dattebayo: {
+      romaji: "Dattebayo",
+      anime: "Naruto",
+      translation: "Believe it! / That's my ninja way!",
+      context: "Naruto's verbal tic added for emphasis and personality. The dub translated it as 'Believe it!' which became equally iconic. It's enthusiasm in verbal form."
+    },
+    bankai: {
+      romaji: "Bankai",
+      anime: "Bleach",
+      translation: "Final release / Full release",
+      context: "The ultimate power-up of a Soul Reaper's zanpakutō sword. Shouting Bankai is anime's version of going Super Saiyan — expect the screen to shake and the OST to go hard."
+    },
+    nico: {
+      romaji: "Nico nico nii",
+      anime: "Love Live! School Idol Project",
+      translation: "Smile smile — ★",
+      context: "Nico Yazawa's super-cute catchphrase, complete with a double finger-gun pose. 'Nico nico' is Japanese onomatopoeia for smiling. Deeply burned into the brains of idol anime fans."
+    },
+    plus: {
+      romaji: "Plus Ultra",
+      anime: "My Hero Academia",
+      translation: "Go beyond / Even further beyond!",
+      context: "U.A. High School's motto, borrowed from Spain's old Latin phrase meaning 'further beyond'. All Might's booming delivery turned it into one of the most motivational shouts in shonen."
+    },
+    ittadakimasu: {
+      romaji: "Itadakimasu",
+      anime: "Universal (most anime)",
+      translation: "I humbly receive / Let's eat!",
+      context: "Said before every meal in Japan — and in virtually every slice-of-life anime. It expresses gratitude to the food, the cook, and the living things that gave their life for the meal."
+    },
+    nakama: {
+      romaji: "Nakama",
+      anime: "One Piece (& many others)",
+      translation: "Comrade / Crewmate / True friend",
+      context: "Luffy's 'Nakama power' became legendary — in One Piece, the bond of the crew is the show's emotional core. The word carries far more weight than just 'friend'; it means chosen family."
+    },
+    sorehachigatsu: {
+      romaji: "Watashi wa shinjitsu wo motomeru",
+      anime: "Fullmetal Alchemist: Brotherhood",
+      translation: "I seek the truth.",
+      context: "A line reflecting Edward Elric's core drive — not revenge, not power, but understanding the world's fundamental laws. Perfectly captures the philosophical depth of the series."
+    },
+    kamehameha: {
+      romaji: "Kamehameha",
+      anime: "Dragon Ball Z",
+      translation: "Turtle Destruction Wave",
+      context: "Named after the Hawaiian king Kamehameha I by Akira Toriyama (inspired by his wife suggesting it). Goku's signature blast is probably the most imitated anime attack move in human history."
+    },
+    getsuga: {
+      romaji: "Getsuga Tenshou",
+      anime: "Bleach",
+      translation: "Moon Fang Heaven-Piercer",
+      context: "Ichigo's signature black crescent slash — the name alone sounds devastating. When he yells it at full power, fans know something incredible is about to happen. An absolute crowd-pleaser."
+    }
+  };
+
+  let currentPhrase = '';
+
+  document.getElementById('phraseSelect').addEventListener('change', function () {
+    const key = this.value;
+    if (!key) {
+      document.getElementById('resultPanel').style.display = 'none';
+      return;
+    }
+    currentPhrase = key;
+    const d = data[key];
+    document.getElementById('romajiText').textContent = d.romaji;
+    document.getElementById('animeTitle').textContent = d.anime;
+    document.getElementById('translationText').textContent = d.translation;
+    document.getElementById('contextText').textContent = d.context;
+
+    const btn = document.getElementById('copyBtn');
+    btn.classList.remove('success');
+    document.getElementById('copyBtnText').textContent = 'Copy Phrase to Clipboard';
+
+    const panel = document.getElementById('resultPanel');
+    panel.style.display = 'none';
+    void panel.offsetWidth;
+    panel.style.display = 'block';
+  });
+
+  function copyPhrase() {
+    if (!currentPhrase) return;
+    const d = data[currentPhrase];
+    const text = `"${d.romaji}" — ${d.translation} (${d.anime}) #anime`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy.bind(null, text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showCopied(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+
+  function showCopied() {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('success');
+    document.getElementById('copyBtnText').textContent = 'Copied! Ready to share ✓';
+    setTimeout(() => {
+      btn.classList.remove('success');
+      document.getElementById('copyBtnText').textContent = 'Copy Phrase to Clipboard';
+    }, 2500);
+  }
+</script>
+</body>
+</html>
